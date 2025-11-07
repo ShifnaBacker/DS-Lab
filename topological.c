@@ -1,54 +1,67 @@
 #include <stdio.h>
-#include <string.h>
-#include <limits.h>
+#include <stdlib.h> 
 
-#define MAX_NODES 100
-
-
-int indegree(int graph[][MAX_NODES], int n, int node);
+#define MAX_V 10 
 
 
-void main() {
-    int n;
-    printf("Enter the number of nodes: ");
-    scanf("%d", &n);
-
-    // Adjacency matrix
-    int A[MAX_NODES][MAX_NODES];
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
-            printf("A[%d][%d]: ", i, j);
-            scanf("%d", &A[i][j]);
-        }
-    }
-
-    // Visited Array
-    int V[n];
-    memset(V, 0, sizeof(V));
-
-    // Topological Sorting
+void topologicalSort(int graph[MAX_V][MAX_V], int V) {
+    int indegree[MAX_V] = {0};
+    int queue[MAX_V];
+    int front = 0, rear = -1;
+    int sorted_order[MAX_V];
     int count = 0;
-    while (count < n) {
-        for (int i = 0; i < n; i++) {
-            // If the indegree of an unvisited node is 0
-            if (indegree(A, n, i) == 0 && !V[i]) {
-                printf("%d\n", i);
-                V[i] = 1;
-                // Remove the row corresponding to this node by setting it to 0
-                for (int j = 0; j < n; j++) 
-                    A[i][j] = 0;
-                break;
+
+    
+    for (int i = 0; i < V; i++) {
+        for (int j = 0; j < V; j++) {
+            if (graph[i][j] == 1) {
+                indegree[j]++;
             }
         }
-        count++;
+    }
+    for (int i = 0; i < V; i++) {
+        if (indegree[i] == 0) {
+            queue[++rear] = i; 
+        }
+    }
+    while (front <= rear) {
+        int u = queue[front++]; 
+        sorted_order[count++] = u;
+        for (int v = 0; v < V; v++) {
+            if (graph[u][v] == 1) {
+                indegree[v]--;
+
+                if (indegree[v] == 0) {
+                    queue[++rear] = v; 
+            }
+        }
     }
 }
+    if (count != V) {
+        printf("\nGraph has a cycle. Topological sort is not possible.\n");
+    } else {
+        printf("\nTopological Order:\n");
+        for (int i = 0; i < V; i++) {
+            printf("%d ", sorted_order[i]);
+        }
+        printf("\n");
+    }
+}
+int main() {
+    int V, E, u, v;
 
+    printf("Enter number of vertices : ");
+    scanf("%d", &V) ;
 
-// Indegree: Sum of the column in the matrix corresponding to that node
-int indegree(int graph[][MAX_NODES], int n, int node) {
-    int sum = 0;
-    for (int i = 0; i < n; i++)
-        sum += graph[i][node];
-    return sum;
+    printf("Enter number of edges: ");
+    scanf("%d", &E) ;
+    int graph[MAX_V][MAX_V] = {0}; 
+
+    printf("Enter the edges (u v) where u is the start and v is the end vertex :\n");
+    for (int i = 0; i < E; i++) {
+        scanf("%d %d", &u, &v) ;
+        graph[u][v] = 1;
+    }
+    topologicalSort(graph, V);
+    return 0;
 }
